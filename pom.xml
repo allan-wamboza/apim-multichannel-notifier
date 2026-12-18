@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.sybyl.apim</groupId>
+    <artifactId>apim-multichannel-notifier</artifactId>
+    <version>2.0.0</version>
+    <packaging>jar</packaging>
+    <name>WSO2 API Manager multi-channel (email and SMS) notifier</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>11</maven.compiler.release>
+        <!--
+            carbon-apimgt version of the API Manager pack you deploy to. Default: API-M 4.5.0.
+            Pick another pack with -Papim-4.x.0, or pass -Dcarbon.apimgt.version=... to match an update level
+            (the version is in the file name of repository/components/plugins/org.wso2.carbon.apimgt.impl_*.jar).
+        -->
+        <carbon.apimgt.version>9.31.86</carbon.apimgt.version>
+        <!--
+            Identity components bundled with the pack (identity event handler, email template management, identity
+            event framework). Defaults match API-M 4.7.0; check repository/components/plugins of your pack:
+            org.wso2.carbon.identity.event.handler.notification_<identity.notification.version>.jar and
+            org.wso2.carbon.identity.event_<identity.framework.version>.jar. build.sh needs none of this.
+        -->
+        <identity.notification.version>1.11.1</identity.notification.version>
+        <identity.framework.version>5.27.21</identity.framework.version>
+        <osgi.core.version>4.2.0</osgi.core.version>
+    </properties>
+
+    <profiles>
+        <profile>
+            <id>apim-4.3.0</id>
+            <properties><carbon.apimgt.version>9.29.120</carbon.apimgt.version></properties>
+        </profile>
+        <profile>
+            <id>apim-4.4.0</id>
+            <properties><carbon.apimgt.version>9.30.67</carbon.apimgt.version></properties>
+        </profile>
+        <profile>
+            <id>apim-4.5.0</id>
+            <properties><carbon.apimgt.version>9.31.86</carbon.apimgt.version></properties>
+        </profile>
+        <profile>
+            <id>apim-4.6.0</id>
+            <properties><carbon.apimgt.version>9.32.147</carbon.apimgt.version></properties>
+        </profile>
+        <profile>
+            <id>apim-4.7.0</id>
+            <properties><carbon.apimgt.version>9.33.122</carbon.apimgt.version></properties>
+        </profile>
+    </profiles>
+
+    <dependencies>
+        <!--
+            Provided by the API Manager runtime; nothing is bundled into the JAR. The Carbon kernel, the output
+            event adapter API, json-simple and commons-logging come in as transitive dependencies of apimgt.impl,
+            at the versions that carbon-apimgt release was built with.
+        -->
+        <dependency>
+            <groupId>org.wso2.carbon.apimgt</groupId>
+            <artifactId>org.wso2.carbon.apimgt.impl</artifactId>
+            <version>${carbon.apimgt.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.wso2.carbon.apimgt</groupId>
+            <artifactId>org.wso2.carbon.apimgt.api</artifactId>
+            <version>${carbon.apimgt.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.wso2.carbon.identity.event.handler.notification</groupId>
+            <artifactId>org.wso2.carbon.identity.event.handler.notification</artifactId>
+            <version>${identity.notification.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.wso2.carbon.identity.event.handler.notification</groupId>
+            <artifactId>org.wso2.carbon.email.mgt</artifactId>
+            <version>${identity.notification.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.wso2.carbon.identity.framework</groupId>
+            <artifactId>org.wso2.carbon.identity.event</artifactId>
+            <version>${identity.framework.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.osgi</groupId>
+            <artifactId>org.osgi.core</artifactId>
+            <version>${osgi.core.version}</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <repositories>
+        <repository>
+            <id>wso2-nexus</id>
+            <name>WSO2 internal Repository</name>
+            <url>https://maven.wso2.org/nexus/content/groups/wso2-public/</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+                <checksumPolicy>ignore</checksumPolicy>
+            </releases>
+        </repository>
+        <repository>
+            <id>wso2.releases</id>
+            <name>WSO2 Releases Repository</name>
+            <url>https://maven.wso2.org/nexus/content/repositories/releases/</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+                <checksumPolicy>ignore</checksumPolicy>
+            </releases>
+        </repository>
+    </repositories>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <archive>
+                        <!-- OSGi bundle headers; the activator registers the identity notification handler. -->
+                        <manifestFile>src/main/osgi/MANIFEST.MF</manifestFile>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

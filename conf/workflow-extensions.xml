@@ -1,0 +1,33 @@
+<!--
+  Registry resource: /_system/governance/apimgt/applicationdata/workflow-extensions.xml
+  (Management Console > Main > Registry > Browse > Edit as text)
+
+  Every element below replaces the stock *ApprovalWorkflowExecutor with its multi-channel (email / SMS) counterpart.
+  Keep the stock Simple executor on any workflow that should NOT need approval: no approval, no notifications.
+
+  Deploy the JAR to <API-M_HOME>/repository/components/dropins on every control-plane node and restart BEFORE
+  saving this file. If a class cannot be loaded, API Manager silently falls back to the Simple executor
+  and that workflow is auto-approved.
+-->
+<WorkFlowExtensions>
+    <!-- Developer Portal workflows -->
+    <UserSignUp executor="com.sybyl.apim.notifier.executor.UserSignUpMultiChannelWorkflowExecutor"/>
+    <ApplicationCreation executor="com.sybyl.apim.notifier.executor.ApplicationCreationMultiChannelWorkflowExecutor"/>
+    <!-- ApplicationUpdate is only read by API-M 4.6.0+ (and 4.5.0 at recent update levels). Older packs ignore it. -->
+    <ApplicationUpdate executor="com.sybyl.apim.notifier.executor.ApplicationUpdateMultiChannelWorkflowExecutor"/>
+    <ApplicationDeletion executor="com.sybyl.apim.notifier.executor.ApplicationDeletionMultiChannelWorkflowExecutor"/>
+    <ProductionApplicationRegistration executor="com.sybyl.apim.notifier.executor.ApplicationRegistrationMultiChannelWorkflowExecutor"/>
+    <SandboxApplicationRegistration executor="com.sybyl.apim.notifier.executor.ApplicationRegistrationMultiChannelWorkflowExecutor"/>
+    <SubscriptionCreation executor="com.sybyl.apim.notifier.executor.SubscriptionCreationMultiChannelWorkflowExecutor"/>
+    <SubscriptionUpdate executor="com.sybyl.apim.notifier.executor.SubscriptionUpdateMultiChannelWorkflowExecutor"/>
+    <SubscriptionDeletion executor="com.sybyl.apim.notifier.executor.SubscriptionDeletionMultiChannelWorkflowExecutor"/>
+
+    <!-- Publisher workflows. Only the State:Action pairs in stateList wait for approval (and send notifications). -->
+    <APIStateChange executor="com.sybyl.apim.notifier.executor.APIStateChangeMultiChannelWorkflowExecutor">
+        <Property name="stateList">Created:Publish,Published:Block</Property>
+    </APIStateChange>
+    <APIProductStateChange executor="com.sybyl.apim.notifier.executor.APIProductStateChangeMultiChannelWorkflowExecutor">
+        <Property name="stateList">Created:Publish,Published:Block</Property>
+    </APIProductStateChange>
+    <APIRevisionDeployment executor="com.sybyl.apim.notifier.executor.APIRevisionDeploymentMultiChannelWorkflowExecutor"/>
+</WorkFlowExtensions>

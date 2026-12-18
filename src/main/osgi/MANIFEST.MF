@@ -1,0 +1,16 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: API Manager multi-channel notifier (email and SMS)
+Bundle-SymbolicName: com.sybyl.apim.notifier
+Bundle-Version: 2.0.0
+Bundle-Vendor: Sybyl
+Bundle-Activator: com.sybyl.apim.notifier.internal.NotifierBundleActivator
+Export-Package: com.sybyl.apim.notifier;version="2.0.0",
+ com.sybyl.apim.notifier.executor;version="2.0.0",
+ com.sybyl.apim.notifier.identity;version="2.0.0"
+Import-Package: org.osgi.framework;version="[1.6,2)",
+ org.apache.commons.logging;version="[1.2,2)",
+ org.json.simple;version="[1.1,2)",
+ org.json.simple.parser;version="[1.1,2)"
+DynamicImport-Package: *
+

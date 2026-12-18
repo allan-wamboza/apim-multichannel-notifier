@@ -1,0 +1,65 @@
+# <API-M_HOME>/repository/conf/deployment.toml  (every control-plane node)
+
+# ---------------------------------------------------------------------------------------------------------------
+# 1. SMTP account. Used by the workflow / new-API-version emails (email output adapter). Unchanged from v1.
+#    The identity emails (AskPassword, PasswordReset ...) use the server's [output_adapter.email] settings,
+#    as they always have.
+# ---------------------------------------------------------------------------------------------------------------
+[apim.notification]
+from_address = "apim-noreply@example.com"
+username = "apim-noreply@example.com"
+password = "xxxxxx"
+signature = "API Manager"
+hostname = "smtp.example.com"
+port = "587"
+enable_start_tls = true
+enable_authentication = true
+
+# ---------------------------------------------------------------------------------------------------------------
+# 2. Channel and language defaults (optional; these are the defaults).
+#    A user's http://wso2.org/claims/identity/preferredChannel (^(email|sms|both)$) and
+#    http://wso2.org/claims/preferredLanguage (^(en|am)$) override them.
+# ---------------------------------------------------------------------------------------------------------------
+[multichannel_notification]
+default_channel = "email"
+default_language = "en"
+# Claim URIs, only if yours differ:
+# preferred_channel_claim = "http://wso2.org/claims/identity/preferredChannel"
+# preferred_language_claim = "http://wso2.org/claims/preferredLanguage"
+# mobile_claim = "http://wso2.org/claims/mobile"
+# email_claim = "http://wso2.org/claims/emailaddress"
+
+# ---------------------------------------------------------------------------------------------------------------
+# 3. SMS gateway. Re-read when the file changes (within 30 s): no restart needed for changes in this table.
+#    Secrets can come from the environment: password = "$env{SMS_GATEWAY_PASSWORD}".
+# ---------------------------------------------------------------------------------------------------------------
+[multichannel_notification.sms]
+enable = true
+from = "8xxx"                                         # sender number / short code
+api_url = "https://sms-gateway.example.et/api/v1/send"
+username = "apim"                                     # username + password => Authorization: Basic ...
+password = "$env{SMS_GATEWAY_PASSWORD}"
+api_key = ""                                          # set => adds the api key header below
+api_key_header = "apikey"
+# Request body. {{from}}, {{to}} (+2519...), {{to_digits}} (2519...) and {{message}} are filled in and escaped
+# for the content type (JSON, x-www-form-urlencoded, XML or plain text).
+http_method = "POST"
+content_type = "application/json"
+payload_template = '{"from":"{{from}}","to":"{{to}}","text":"{{message}}"}'
+default_country_code = "251"                          # 0911... -> +251911...
+connect_timeout_ms = 5000
+read_timeout_ms = 10000
+# max_length = 0                                      # cut longer texts (0 = no limit)
+# headers = "X-Client=apim"                           # extra static headers, name=value;name=value
+
+# ---------------------------------------------------------------------------------------------------------------
+# 4. Identity notifications (AskPassword, PasswordReset, AccountLock, OneTimePassword ...).
+#    The multi-channel handler takes over TRIGGER_NOTIFICATION from the stock "emailSend" module. Both lines are
+#    needed: without the second, users with an English preference get every email twice.
+# ---------------------------------------------------------------------------------------------------------------
+[[event_handler]]
+name = "multiChannelNotificationSender"
+subscriptions = ["TRIGGER_NOTIFICATION"]
+
+[identity_mgt.events.schemes.emailSend]
+subscriptions = ["TRIGGER_NOTIFICATION_HANDLED_BY_MULTICHANNEL"]
